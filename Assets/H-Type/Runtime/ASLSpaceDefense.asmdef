@@ -1,5 +1,5 @@
 {
     "name": "ASLSpaceDefense",
     "rootNamespace": "ASLSpaceDefense",
-    "references": ["Unity.TextMeshPro", "Unity.ugui", "Unity.InputSystem"]
+    "references": ["Unity.TextMeshPro", "Unity.ugui", "Unity.InputSystem", "Slrgtk"]
 }

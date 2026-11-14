@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Gtk.Unity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +27,8 @@ namespace ASLSpaceDefense
 
         private readonly GameSettings settings = new();
         private ISignInputProvider input;
+        private ISignInputProvider touchInput;
+        private string[] cameraVocabulary;
         private DefenseUI ui;
         private DefenseAudio audioPlayback;
         private GameMenus menus;
@@ -35,6 +39,7 @@ namespace ASLSpaceDefense
         private BattleView battle;
         private State state;
         private GameMode selectedMode;
+        private bool selectedCamera;
         private float lossCountdown;
         private Rect lastSafeArea;
         private Vector2Int lastSize;
@@ -42,9 +47,10 @@ namespace ASLSpaceDefense
         private void Awake()
         {
             Application.targetFrameRate = 60;
-            input = signInputProvider as ISignInputProvider ??
+            touchInput = signInputProvider as ISignInputProvider ??
                 throw new InvalidOperationException("Assign a component that implements ISignInputProvider.");
-            input.OnSignRecognized += OnSignRecognized;
+            cameraVocabulary = words.Vocabulary.Select(entry => entry?.Text)
+                .Where(PopSignInputProvider.SupportsWord).Distinct().ToArray();
             portrait = DefenseUI.Fill(safeArea, "Portrait content");
             ui = new DefenseUI(font);
             audioPlayback = new DefenseAudio(music, effects, settings);
@@ -61,17 +67,17 @@ namespace ASLSpaceDefense
             if (state == State.Playing)
             {
                 run.Advance(deltaTime);
-                battle.Tick(run, deltaTime);
+                battle.Tick(deltaTime);
                 hud.Update(run, deltaTime);
             }
             else if (state == State.DefeatAnimation)
             {
-                battle.Tick(run, deltaTime);
+                battle.Tick(deltaTime);
                 lossCountdown -= deltaTime;
                 if (lossCountdown <= 0)
                 {
                     state = State.GameOver;
-                    menus.GameOver(run, () => StartRun(selectedMode), OpenMenu);
+                    menus.GameOver(run, () => StartRun(selectedMode, selectedCamera), OpenMenu);
                 }
             }
         }
@@ -83,11 +89,7 @@ namespace ASLSpaceDefense
 
         private void OnDestroy()
         {
-            if (input != null)
-            {
-                input.StopListening();
-                input.OnSignRecognized -= OnSignRecognized;
-            }
+            DisconnectInput();
             audioPlayback?.Dispose();
         }
 
@@ -96,27 +98,35 @@ namespace ASLSpaceDefense
             ClearRun();
             state = State.Menu;
             stars.Moving = true;
-            menus.Title(() => menus.Modes(StartRun, OpenMenu), () => menus.Learn(OpenMenu),
+            bool useCamera = PopSignInputProvider.PlatformSupported && cameraVocabulary.Length > 0;
+            menus.Title(() => menus.Modes(
+                    () => StartRun(GameMode.Arcade, useCamera),
+                    () => StartRun(GameMode.Vocabulary, useCamera),
+                    useCamera ? () => StartRun(GameMode.Vocabulary, false) : null,
+                    OpenMenu), () => menus.Learn(OpenMenu),
                 () => menus.Settings(OpenMenu, audioPlayback.ApplySettings));
         }
 
-        private void StartRun(GameMode mode)
+        private void StartRun(GameMode mode, bool useCamera)
         {
             ClearRun();
             menus.Clear();
             selectedMode = mode;
+            selectedCamera = useCamera;
             gameplay = DefenseUI.Fill(portrait, "Gameplay");
-            var mock = input as MockSignInputProvider;
-            if (mock != null) mock.KeyboardLetters = mode == GameMode.Fingerspelling;
-            Action<string> submit = showMockInput && mock != null ? mock.Submit : null;
-            hud = new GameplayHud(gameplay, ui, mode, words, submit, Pause);
-            battle = new BattleView(hud.Field, playerShip, glow, enemyPrefab);
-            run = new DefenseRun(mode, words, difficulty, settings.Difficulty);
+            var mock = touchInput as MockSignInputProvider;
+            Action<string> submit = !useCamera && showMockInput && mock != null ? mock.Submit : null;
+            hud = new GameplayHud(gameplay, ui, mode, words, submit, Pause, WatchSign, useCamera);
+            battle = new BattleView(hud.Field, playerShip, glow, enemyPrefab, mode == GameMode.Arcade);
+            run = new DefenseRun(mode, words, difficulty, settings.Difficulty,
+                useCamera ? PopSignInputProvider.SupportsWord : null);
             run.Spawned += OnSpawned;
             run.Defeated += OnDefeated;
             run.Breached += OnBreached;
             hud.Update(run, 0);
             hud.RefreshWords(run);
+            input = useCamera ? CreateCameraInput() : touchInput;
+            input.OnSignRecognized += OnSignRecognized;
             state = State.Playing;
             stars.Moving = true;
             input.StartListening();
@@ -124,7 +134,7 @@ namespace ASLSpaceDefense
 
         private void ClearRun()
         {
-            input.StopListening();
+            DisconnectInput();
             if (run != null)
             {
                 run.Spawned -= OnSpawned;
@@ -141,13 +151,51 @@ namespace ASLSpaceDefense
             hud = null;
         }
 
+        private void DisconnectInput()
+        {
+            if (input == null) return;
+            input.OnSignRecognized -= OnSignRecognized;
+            input.StopListening();
+            input = null;
+        }
+
+        private ISignInputProvider CreateCameraInput()
+        {
+            var slot = GameplayHud.Region(hud.CameraTray, "Camera area", 0.06f, 0.08f, 0.94f, 0.92f);
+            var preview = DefenseUI.Fill(slot, "Tap to recognize a sign");
+            preview.gameObject.SetActive(false);
+            preview.gameObject.AddComponent<CanvasRenderer>();
+            var fit = preview.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 16f / 9f;
+            var recognizer = preview.gameObject.AddComponent<SignRecognizer>();
+            recognizer.Mirror = true;
+            recognizer.Resolution = new Vector2Int(640, 360);
+            return new PopSignInputProvider(recognizer, cameraVocabulary);
+        }
+
         private void Pause()
         {
             if (state != State.Playing) return;
+            SuspendRun();
+            menus.Pause(Resume, () => StartRun(selectedMode, selectedCamera), OpenMenu);
+        }
+
+        private void WatchSign()
+        {
+            if (state != State.Playing || run.PracticeTarget == null) return;
+            string word = run.PracticeTarget.Word;
+            var entry = words.Vocabulary.FirstOrDefault(candidate => candidate?.Text == word);
+            if (entry == null) return;
+            SuspendRun();
+            menus.WatchSign(entry, Resume);
+        }
+
+        private void SuspendRun()
+        {
             input.StopListening();
             stars.Moving = false;
             state = State.Paused;
-            menus.Pause(Resume, () => StartRun(selectedMode), OpenMenu);
         }
 
         private void Resume()
@@ -164,7 +212,7 @@ namespace ASLSpaceDefense
             var outcome = run.Recognize(sign);
             audioPlayback.Play(outcome);
             if (outcome == SignOutcome.Incorrect) hud.Miss();
-            if (outcome == SignOutcome.Letter || outcome == SignOutcome.Completed)
+            if (outcome == SignOutcome.Completed)
                 settings.RecordScore(run.Score);
         }
 

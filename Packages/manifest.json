@@ -6,11 +6,18 @@
     "com.unity.ide.visualstudio": "2.0.26",
     "com.unity.inputsystem": "1.18.0",
     "com.unity.multiplayer.center": "1.0.1",
+    "com.unity.pipeline": "1.0.0",
     "com.unity.render-pipelines.universal": "17.3.0",
     "com.unity.test-framework": "1.6.0",
     "com.unity.timeline": "1.8.10",
     "com.unity.ugui": "2.0.0",
     "com.unity.visualscripting": "1.9.9",
+    "edu.gatech.ccg.slrgtk": "0.2.0",
+    "edu.gatech.ccg.slrgtk.android": "0.2.0",
+    "edu.gatech.ccg.slrgtk.gallery.popsign": "0.2.0",
+    "edu.gatech.ccg.slrgtk.models.lite": "0.2.0",
+    "edu.gatech.ccg.slrgtk.references.popsign": "0.2.0",
+    "edu.gatech.ccg.slrgtk.windows": "0.2.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
@@ -44,7 +51,15 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.unity.pipeline": "1.0.0"
-  }
+    "com.unity.modules.xr": "1.0.0"
+  },
+  "scopedRegistries": [
+    {
+      "name": "SLRGTk beta",
+      "url": "https://signdata.cc.gatech.edu/res/toolkit/beta/unity/slrgtk",
+      "scopes": [
+        "edu.gatech.ccg"
+      ]
+    }
+  ]
 }

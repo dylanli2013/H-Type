@@ -104,7 +104,7 @@ MonoBehaviour:
   - text: RED
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: BOX
+  - text: HAT
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   - text: YES
@@ -113,14 +113,14 @@ MonoBehaviour:
   - text: NO
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: HI
+  - text: BYE
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   medium:
   - text: WATER
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: HOUSE
+  - text: HOME
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   - text: HAPPY
@@ -132,19 +132,19 @@ MonoBehaviour:
   - text: FRIEND
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: SCHOOL
+  - text: TEACHER
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   hard:
-  - text: COMPUTER
+  - text: HELICOPTER
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   - text: ELEPHANT
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: BEAUTIFUL
+  - text: BUTTERFLY
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
-  - text: IMPORTANT
+  - text: DINOSAUR
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}

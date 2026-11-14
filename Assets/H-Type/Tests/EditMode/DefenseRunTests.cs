@@ -29,53 +29,60 @@ namespace ASLSpaceDefense.Tests
         }
 
         [Test]
-        public void ASLDefense_FingerspellingLocksClosestAndIgnoresWrongLetters()
+        public void ASLDefense_ArcadeMatchesWholeWordsAndClearsClosestMatch()
         {
-            RestrictTo("CAT", "COW");
-            var run = NewRun(GameMode.Fingerspelling);
+            RestrictTo("CAT");
+            var run = NewRun(GameMode.Arcade);
             run.Advance(0.8f);
             run.Advance(4.1f);
             Assert.That(run.Enemies.Count, Is.EqualTo(2));
-            Assert.That(run.Enemies.Select(enemy => enemy.Word).Distinct().Count(), Is.EqualTo(2));
             var closest = run.Enemies.OrderBy(enemy => enemy.Distance).First();
 
-            Assert.That(run.Recognize("c"), Is.EqualTo(SignOutcome.Letter));
-            Assert.That(run.Target, Is.SameAs(closest));
-            Assert.That(run.Recognize("X"), Is.EqualTo(SignOutcome.Incorrect));
-            Assert.That(closest.Progress, Is.EqualTo(1));
-            Assert.That(run.Score, Is.EqualTo(10));
-            Assert.That(run.Target, Is.SameAs(closest));
-            run.Recognize(closest.Word[1].ToString());
-            Assert.That(run.Recognize(closest.Word[2].ToString()), Is.EqualTo(SignOutcome.Completed));
-            Assert.That(run.Target, Is.Null);
-            Assert.That(run.Score, Is.EqualTo(80));
+            Assert.That(run.Recognize("c"), Is.EqualTo(SignOutcome.Incorrect));
+            Assert.That(run.Score, Is.Zero);
+            Assert.That(run.Recognize(" cat "), Is.EqualTo(SignOutcome.Completed));
+            Assert.That(run.Enemies, Has.Count.EqualTo(1));
+            Assert.That(run.Enemies.Contains(closest), Is.False);
+            Assert.That(run.Score, Is.EqualTo(50));
             Assert.That(run.Combo, Is.EqualTo(1));
             Assert.That(run.Destroyed, Is.EqualTo(1));
-            Assert.That(run.Recognize("C"), Is.EqualTo(SignOutcome.Letter));
-            Assert.That(run.Target, Is.Not.SameAs(closest));
-            Assert.That(run.Recognize("X"), Is.EqualTo(SignOutcome.Incorrect));
+            Assert.That(run.Recognize("DOG"), Is.EqualTo(SignOutcome.Incorrect));
             Assert.That(run.Combo, Is.Zero);
         }
 
         [Test]
-        public void ASLDefense_VocabularyCompletesLowestMatchingEnemy()
+        public void ASLDefense_VocabularyHoldsOneTargetUntilTheWordIsCompleted()
         {
             RestrictTo("CAT");
             var run = NewRun(GameMode.Vocabulary);
             run.Advance(0.8f);
-            run.Advance(4.1f);
-            Assert.That(run.Enemies.Count, Is.EqualTo(2));
-            var closest = run.Enemies.OrderBy(enemy => enemy.Distance).First();
+            var first = run.PracticeTarget;
+            Assert.That(first, Is.Not.Null);
+            float spawnDistance = first.Distance;
+            run.Advance(10);
+            Assert.That(first.Distance, Is.GreaterThan(0).And.LessThan(spawnDistance));
+            float heldDistance = first.Distance;
+            run.Advance(100);
+            Assert.That(run.Enemies.Count, Is.EqualTo(1));
+            Assert.That(run.PracticeTarget, Is.SameAs(first));
+            Assert.That(first.Distance, Is.EqualTo(heldDistance));
+            Assert.That(run.Ended, Is.False);
+            Assert.That(run.CurrentDifficulty.Stage, Is.EqualTo(1));
             Assert.That(run.Recognize("C"), Is.EqualTo(SignOutcome.Incorrect));
             Assert.That(run.Recognize(" cat "), Is.EqualTo(SignOutcome.Completed));
-            Assert.That(run.Enemies.Contains(closest), Is.False);
+            Assert.That(run.Enemies, Is.Empty);
             Assert.That(run.Score, Is.EqualTo(50));
+            run.Advance(0.1f);
+            Assert.That(run.Enemies, Is.Empty);
+            run.Advance(0.8f);
+            Assert.That(run.Enemies.Count, Is.EqualTo(1));
+            Assert.That(run.PracticeTarget, Is.Not.SameAs(first));
         }
 
         [Test]
         public void ASLDefense_MovementAndBreachStopTheRun()
         {
-            var run = NewRun(GameMode.Fingerspelling);
+            var run = NewRun(GameMode.Arcade);
             run.Advance(0.8f);
             var enemy = run.Enemies[0];
             float before = enemy.Distance;

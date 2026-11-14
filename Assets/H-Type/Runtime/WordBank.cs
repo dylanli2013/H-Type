@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Video;
 
@@ -25,11 +26,12 @@ namespace ASLSpaceDefense
     public sealed class WordBank : ScriptableObject
     {
         [SerializeField] private LearningEntry[] alphabet = Entries("ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToCharArray());
-        [SerializeField] private LearningEntry[] easy = Entries("CAT DOG SUN RED BOX YES NO HI".Split(' '));
-        [SerializeField] private LearningEntry[] medium = Entries("WATER HOUSE HAPPY GREEN FRIEND SCHOOL".Split(' '));
-        [SerializeField] private LearningEntry[] hard = Entries("COMPUTER ELEPHANT BEAUTIFUL IMPORTANT".Split(' '));
+        [SerializeField] private LearningEntry[] easy = Entries("CAT DOG SUN RED HAT YES NO BYE".Split(' '));
+        [SerializeField] private LearningEntry[] medium = Entries("WATER HOME HAPPY GREEN FRIEND TEACHER".Split(' '));
+        [SerializeField] private LearningEntry[] hard = Entries("HELICOPTER ELEPHANT BUTTERFLY DINOSAUR".Split(' '));
 
         public IReadOnlyList<LearningEntry> Alphabet => alphabet;
+        public IEnumerable<LearningEntry> Vocabulary => easy.Concat(medium).Concat(hard);
         public IReadOnlyList<LearningEntry> Words(WordTier tier) => tier switch
         {
             WordTier.Hard => hard,

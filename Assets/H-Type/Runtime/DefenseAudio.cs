@@ -6,7 +6,6 @@ namespace ASLSpaceDefense
     {
         private readonly AudioSource music;
         private readonly AudioSource sfx;
-        private readonly AudioClip letter;
         private readonly AudioClip laser;
         private readonly AudioClip miss;
         private readonly AudioClip loss;
@@ -17,7 +16,6 @@ namespace ASLSpaceDefense
             this.music = music;
             this.sfx = sfx;
             this.settings = settings;
-            letter = Sweep("Letter", 540, 810, 0.12f);
             laser = Sweep("Laser", 1080, 210, 0.24f);
             miss = Sweep("Miss", 180, 145, 0.11f);
             loss = Sweep("Breach", 330, 55, 0.48f);
@@ -48,7 +46,6 @@ namespace ASLSpaceDefense
 
         public void Play(SignOutcome result)
         {
-            if (result == SignOutcome.Letter) sfx.PlayOneShot(letter);
             if (result == SignOutcome.Completed) sfx.PlayOneShot(laser);
             if (result == SignOutcome.Incorrect) sfx.PlayOneShot(miss, 0.55f);
         }
@@ -59,7 +56,6 @@ namespace ASLSpaceDefense
         {
             music.Stop();
             UnityEngine.Object.Destroy(music.clip);
-            UnityEngine.Object.Destroy(letter);
             UnityEngine.Object.Destroy(laser);
             UnityEngine.Object.Destroy(miss);
             UnityEngine.Object.Destroy(loss);

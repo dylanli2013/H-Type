@@ -19,9 +19,12 @@ namespace ASLSpaceDefense
         [SerializeField, Range(0.25f, 2f)] private float easyMultiplier = 0.78f;
         [SerializeField, Range(0.25f, 2f)] private float hardMultiplier = 1.22f;
 
-        public DifficultyStep At(float elapsed, DifficultyLevel level)
+        public DifficultyStep At(float elapsed, DifficultyLevel level) =>
+            AtStage(Mathf.FloorToInt(elapsed / secondsPerStage), level);
+
+        internal DifficultyStep AtStage(int completedStages, DifficultyLevel level)
         {
-            int stage = Mathf.Clamp(Mathf.FloorToInt(elapsed / secondsPerStage), 0, maximumStage - 1);
+            int stage = Mathf.Clamp(completedStages, 0, maximumStage - 1);
             float pace = level switch
             {
                 DifficultyLevel.Easy => easyMultiplier,

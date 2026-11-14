@@ -40,16 +40,19 @@ namespace ASLSpaceDefense
         private float shake;
         private float lossTime;
 
-        public BattleView(RectTransform field, Sprite ship, Sprite glow, EnemyView prefab)
+        public BattleView(RectTransform field, Sprite ship, Sprite glow, EnemyView prefab, bool showDefenseLine)
         {
             this.field = field;
             this.prefab = prefab;
             this.glow = glow;
             world = DefenseUI.Fill(field, "Ships and effects");
-            var line = DefenseUI.Rect(field, "Defense line", new Vector2(0.035f, 0.18f), new Vector2(0.965f, 0.18f),
-                Vector2.zero, new Vector2(0f, 1.5f));
-            DefenseUI.Image(line, Palette.Line);
-            line.SetAsFirstSibling();
+            if (showDefenseLine)
+            {
+                var line = DefenseUI.Rect(field, "Defense line", new Vector2(0.035f, 0.18f), new Vector2(0.965f, 0.18f),
+                    Vector2.zero, new Vector2(0f, 1.5f));
+                DefenseUI.Image(line, Palette.Line);
+                line.SetAsFirstSibling();
+            }
             player = DefenseUI.Rect(world, "Player ship", PlayerPosition, PlayerPosition);
             player.sizeDelta = new Vector2(80, 80);
             DefenseUI.Image(DefenseUI.Box(player, "Engine glow", 0, -15, 67, 67),
@@ -63,7 +66,7 @@ namespace ASLSpaceDefense
         {
             var view = Object.Instantiate(prefab, world);
             view.name = enemy.Word;
-            view.Draw(enemy, false);
+            view.ShowWord(enemy.Word);
             Position(view.Rect, Point(enemy));
             views.Add(enemy, view);
         }
@@ -71,7 +74,7 @@ namespace ASLSpaceDefense
         public void Fire(Enemy enemy)
         {
             if (!views.Remove(enemy, out var victim)) return;
-            victim.Draw(enemy, true);
+            victim.MarkDefeated();
             Vector2 target = Point(enemy);
             Aim(target);
             var beam = beamPool.Get();
@@ -91,14 +94,10 @@ namespace ASLSpaceDefense
             Burst(PlayerPosition, Palette.Orange, 18);
         }
 
-        public void Tick(DefenseRun run, float deltaTime)
+        public void Tick(float deltaTime)
         {
             foreach (var pair in views)
-            {
                 Position(pair.Value.Rect, Point(pair.Key));
-                pair.Value.Draw(pair.Key, pair.Key == run.Target);
-            }
-            if (run.Target != null) Aim(Point(run.Target));
 
             for (int i = shots.Count - 1; i >= 0; i--)
             {

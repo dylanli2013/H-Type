@@ -1,0 +1,5 @@
+{
+    "name": "ASLSpaceDefense.PlayModeTests",
+    "references": ["ASLSpaceDefense", "Unity.TextMeshPro", "Unity.ugui", "Unity.InputSystem"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

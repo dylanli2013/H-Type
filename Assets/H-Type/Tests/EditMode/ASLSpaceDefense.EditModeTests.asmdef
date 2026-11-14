@@ -1,0 +1,6 @@
+{
+    "name": "ASLSpaceDefense.EditModeTests",
+    "references": ["ASLSpaceDefense"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

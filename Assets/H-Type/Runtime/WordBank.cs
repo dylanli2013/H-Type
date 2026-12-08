@@ -28,7 +28,7 @@ namespace ASLSpaceDefense
         [SerializeField] private LearningEntry[] alphabet = Entries("ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToCharArray());
         [SerializeField] private LearningEntry[] easy = Entries("CAT DOG SUN RED HAT YES NO BYE".Split(' '));
         [SerializeField] private LearningEntry[] medium = Entries("WATER HOME HAPPY GREEN FRIEND TEACHER".Split(' '));
-        [SerializeField] private LearningEntry[] hard = Entries("HELICOPTER ELEPHANT BUTTERFLY DINOSAUR".Split(' '));
+        [SerializeField] private LearningEntry[] hard = Entries("AIRPLANE ELEPHANT BUTTERFLY DINOSAUR".Split(' '));
 
         public IReadOnlyList<LearningEntry> Alphabet => alphabet;
         public IEnumerable<LearningEntry> Vocabulary => easy.Concat(medium).Concat(hard);

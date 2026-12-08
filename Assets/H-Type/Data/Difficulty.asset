@@ -16,7 +16,7 @@ MonoBehaviour:
   startingSpawnInterval: 4
   minimumSpawnInterval: 1.5
   secondsPerStage: 30
-  speedIncreasePerStage: 0.12
+  speedIncreasePerStage: 0.08
   spawnReductionPerStage: 0.35
   startingEnemies: 3
   maximumEnemies: 8

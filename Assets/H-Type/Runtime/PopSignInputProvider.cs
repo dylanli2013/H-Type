@@ -13,7 +13,7 @@ namespace ASLSpaceDefense
         {
             "CAT", "DOG", "SUN", "RED", "HAT", "YES", "NO", "BYE",
             "WATER", "HOME", "HAPPY", "GREEN", "FRIEND", "TEACHER",
-            "HELICOPTER", "ELEPHANT", "BUTTERFLY", "DINOSAUR"
+            "AIRPLANE", "ELEPHANT", "BUTTERFLY", "DINOSAUR"
         };
 
         private readonly SignRecognizer recognizer;

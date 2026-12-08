@@ -11,7 +11,7 @@ namespace ASLSpaceDefense
         [SerializeField, Min(0.5f)] private float startingSpawnInterval = 4f;
         [SerializeField, Min(0.5f)] private float minimumSpawnInterval = 1.5f;
         [SerializeField, Min(1)] private float secondsPerStage = 30f;
-        [SerializeField, Range(0f, 1f)] private float speedIncreasePerStage = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float speedIncreasePerStage = 0.08f;
         [SerializeField, Min(0f)] private float spawnReductionPerStage = 0.35f;
         [SerializeField, Range(1, 8)] private int startingEnemies = 3;
         [SerializeField, Range(1, 8)] private int maximumEnemies = 8;

@@ -136,7 +136,7 @@ MonoBehaviour:
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   hard:
-  - text: HELICOPTER
+  - text: AIRPLANE
     referenceImage: {fileID: 0}
     referenceVideo: {fileID: 0}
   - text: ELEPHANT

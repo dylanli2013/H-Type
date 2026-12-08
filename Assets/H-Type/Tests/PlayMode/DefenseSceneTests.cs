@@ -100,7 +100,7 @@ namespace ASLSpaceDefense.Tests
             yield return Tap("Next");
             Assert.That(Label("Learning entry/Value"), Is.EqualTo("B"));
             yield return Tap("Hard");
-            Assert.That(Label("Learning entry/Value"), Is.EqualTo("HELICOPTER"));
+            Assert.That(Label("Learning entry/Value"), Is.EqualTo("AIRPLANE"));
             yield return Tap("Back");
             yield return Tap("Play");
             yield return Tap(CameraAvailable ? "Touch Vocabulary" : "Vocabulary Practice");
